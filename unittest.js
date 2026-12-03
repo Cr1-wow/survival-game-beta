@@ -1,0 +1,23 @@
+const buildings = require('./src/server/buildings');
+const adapter = require('./src/db/adapter');
+const fs = require('fs');
+(async () => {
+  await adapter.init();
+  const sql = fs.readFileSync('src/db/schema.sql','utf8');
+  const worlds = require('./src/server/worlds');
+  await adapter.exec(sql);
+  const world = await worlds.createWorld('TESTCODE', 123);
+  console.log('world', world);
+  const wid = world;
+  buildings.registerPlayer(wid, 10, 1);
+  const inv = { bag: { has:(i,q)=>true, remove:()=>{}, add:()=>{} } };
+  const res = await buildings.placeBuilding(wid, inv, { type:'tool-cupboard', tier:'wood', x:10, y:10, z:0, yaw:0 }, 10);
+  console.log('place', res.ok, res.reason, res.cupboard && res.cupboard.id);
+  const cid = res.cupboard.id;
+  const g = await buildings.grantAuth(wid, cid, 1, 2, 1);
+  console.log('grant', g);
+  const info = buildings.getCupboardInfo(wid, cid);
+  console.log('auth', JSON.stringify(info.auth));
+  console.log('isOwner(1)', buildings.isOwner(wid, cid, 1));
+  process.exit(0);
+})().catch(e=>{console.error(e);process.exit(1);});

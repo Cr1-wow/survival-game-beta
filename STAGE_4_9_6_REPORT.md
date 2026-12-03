@@ -1,0 +1,1 @@
+[Earlier content for STAGE_4_9_6_REPORT.md (5319 chars, already written to disk). The module surface below may not show every signature you need — re-read with read_file before editing this file again, OR before importing/calling anything from it in another file. Do not recreate it from scratch and do not guess a function's parameters from memory.]

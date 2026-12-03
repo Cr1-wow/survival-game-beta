@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>3D Multiplayer Game</title>
+    <style>
+        html, body { margin: 0; padding: 0; background-color: #000; overflow: hidden; touch-action: none; user-select: none; overscroll-behavior-y: none; }
+        canvas { display: block; touch-action: none; }
+        #hud { position: fixed; top: 10px; left: 0; right: 0; text-align: center; color: #fff; font: 16px system-ui, sans-serif; pointer-events: none; }
+        #stick, #knob { position: fixed; border-radius: 50%; pointer-events: none; display: none; transform: translate(-50%, -50%); }
+        #stick { width: 120px; height: 120px; border: 3px solid rgba(255,255,255,0.35); }
+        #knob { width: 48px; height: 48px; background: rgba(255,255,255,0.5); }
+    </style>
+    <script type="importmap">
+    { "imports": { "three": "/vendor/three/three.module.min.js" } }
+    </script>
+</head>
+<body>
+    <div id="hud"></div>
+    <div id="stick"></div>
+    <div id="knob"></div>
+    <script src="net.js"></script>
+    <script type="module" src="game.js"></script>
+</body>
+</html>

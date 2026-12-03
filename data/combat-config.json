@@ -1,0 +1,12 @@
+{
+  "MAX_HEALTH": 100,
+  "unarmed": { "type": "melee", "damage": 1, "range": 70, "cooldownMs": 400 },
+  "weapons": {
+    "wooden_axe": { "type": "melee", "damage": 5, "range": 90, "cooldownMs": 600 },
+    "wooden_pickaxe": { "type": "melee", "damage": 2, "range": 80, "cooldownMs": 500 },
+    "stone_axe": { "type": "melee", "damage": 9, "range": 95, "cooldownMs": 650 },
+    "stone_pickaxe": { "type": "melee", "damage": 8, "range": 85, "cooldownMs": 600 },
+    "iron_axe": { "type": "melee", "damage": 14, "range": 100, "cooldownMs": 700 },
+    "iron_pickaxe": { "type": "melee", "damage": 12, "range": 90, "cooldownMs": 650 }
+  }
+}

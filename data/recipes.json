@@ -1,0 +1,6 @@
+[
+  { "id": "wooden_axe", "resultType": "wooden_axe", "resultQty": 1, "station": "hand", "ingredients": [ { "itemType": "wood", "qty": 5 }, { "itemType": "stone", "qty": 2 } ] },
+  { "id": "wooden_pickaxe", "resultType": "wooden_pickaxe", "resultQty": 1, "station": "hand", "ingredients": [ { "itemType": "wood", "qty": 5 }, { "itemType": "stone", "qty": 2 } ] },
+  { "id": "stone_axe", "resultType": "stone_axe", "resultQty": 1, "station": "workbench", "ingredients": [ { "itemType": "wood", "qty": 3 }, { "itemType": "stone", "qty": 8 } ] },
+  { "id": "stone_pickaxe", "resultType": "stone_pickaxe", "resultQty": 1, "station": "workbench", "ingredients": [ { "itemType": "wood", "qty": 3 }, { "itemType": "stone", "qty": 8 } ] }
+]

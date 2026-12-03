@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <base href="/experiments/game-hud/">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Survival HUD — Prototype</title>
+  <link rel="stylesheet" href="styles/hud.css">
+</head>
+<body>
+  <!-- ======= DEMO DATA BANNER ======= -->
+  <div class="demo-banner" id="demoBanner">ДЕМО-ДАННЫЕ · HUD-прототип · не подключён к серверу</div>
+
+  <!-- ======= MINIMAP (top-left) ======= -->
+  <div class="minimap" id="minimap">
+    <div class="mm-ring">
+      <div class="mm-hole">
+        <div class="mm-map" id="mmMap">
+          <!-- terrain blobs -->
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+            <path d="M10 20 Q30 8 48 18 T85 22 Q92 40 80 52 T70 80 Q50 90 32 78 T8 64 Q2 40 10 20Z" fill="#2b2a26" opacity="0.85"/>
+            <path d="M55 15 Q70 10 82 26 Q88 40 72 50 Q58 46 52 32 Q48 22 55 15Z" fill="#3a352c" opacity="0.8"/>
+            <circle cx="22" cy="30" r="3" fill="#3f4a2f" opacity="0.9"/>
+            <circle cx="74" cy="64" r="2.5" fill="#3f4a2f" opacity="0.9"/>
+            <path d="M40 60 Q55 55 68 62" stroke="#2f3a2a" stroke-width="2.5" fill="none" opacity="0.8"/>
+          </svg>
+        </div>
+        <div class="mm-grid"></div>
+        <div class="mm-player" id="mmPlayer"></div>
+        <div class="mm-n">N</div>
+      </div>
+    </div>
+    <div class="mm-zoom">
+      <button data-zoom="in" aria-label="Приблизить">+</button>
+      <button data-zoom="out" aria-label="Отдалить">−</button>
+    </div>
+  </div>
+
+  <!-- ======= CONNECTION / PING (top-right) ======= -->
+  <div class="conn" id="conn">
+    <span class="conn-dot" id="connDot"></span>
+    <span class="conn-text" id="connText">Соединение…</span>
+    <span class="conn-ping" id="connPing">—</span>
+  </div>
+
+  <!-- ======= VITALS (left panel) ======= -->
+  <div class="vitals" id="vitals">
+    <div class="vital" data-k="hp">
+      <span class="v-ico">
+        <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M12 21s-7-4.6-9.5-9C1 8.5 2.5 5 6 5c2 0 3.2 1 4 2.4C10.8 6 12 5 14 5c3.5 0 5 3.5 3.5 7C19 16.4 12 21 12 21z" fill="currentColor"/></svg>
+      </span>
+      <span class="v-track"><span class="v-fill" id="hpFill"></span><span class="v-num" id="hpNum">100 / 100</span></span>
+    </div>
+    <div class="vital" data-k="hunger">
+      <span class="v-ico">
+        <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M6 3c-1.5 2.5-2 5.5-1 8 .8 2 2.2 3.4 4 4.2V21h6v-5.8c1.8-.8 3.2-2.2 4-4.2 1-2.5.5-5.5-1-8-1 1.5-2.2 2.3-3.5 2.5C13.4 3.9 12.8 3 12 3s-1.4.9-2.5 2.5C8.2 5.3 7 4.5 6 3z" fill="currentColor"/></svg>
+      </span>
+      <span class="v-track"><span class="v-fill" id="hungerFill"></span><span class="v-num" id="hungerNum">80 / 100</span></span>
+    </div>
+    <div class="vital" data-k="thirst">
+      <span class="v-ico">
+        <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M12 2C8 7 6 10 6 14a6 6 0 0 0 12 0c0-4-2-7-6-12zm0 18a4 4 0 0 1-4-4c0-2.4 1.5-4.8 4-8 2.5 3.2 4 5.6 4 8a4 4 0 0 1-4 4z" fill="currentColor"/></svg>
+      </span>
+      <span class="v-track"><span class="v-fill" id="thirstFill"></span><span class="v-num" id="thirstNum">70 / 100</span></span>
+    </div>
+    <div class="vital" data-k="stamina">
+      <span class="v-ico">
+        <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z" fill="currentColor"/></svg>
+      </span>
+      <span class="v-track"><span class="v-fill" id="staminaFill"></span><span class="v-num" id="staminaNum">90 / 100</span></span>
+    </div>
+  </div>
+
+  <!-- ======= INTERACTION PROMPT ======= -->
+  <div class="prompt" id="prompt" hidden>
+    <span class="prompt-key">E</span>
+    <span class="prompt-text" id="promptText">Открыть сундук</span>
+  </div>
+
+  <!-- ======= HOTBAR (bottom) ======= -->
+  <div class="hotbar" id="hotbar"></div>
+
+  <!-- ======= ACTION BUTTONS (windows) ======= -->
+  <div class="actions">
+    <button class="action-btn" data-open="inventory" aria-label="Инвентарь">
+      <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M4 5h16v4H4zM4 11h16v8H4zM7 7v0M7 13v0" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+    </button>
+    <button class="action-btn" data-open="equipment" aria-label="Экипировка">
+      <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M12 2 3 7v5c0 5 3.8 8.8 9 10 5.2-1.2 9-5 9-10V7L12 2z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 12l3 3 5-5" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>
+    </button>
+    <button class="action-btn" data-open="container" aria-label="Контейнер">
+      <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M4 4h16v16H4zM4 9h16M4 15h16M9 4v16M15 4v16" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+    </button>
+  </div>
+
+  <!-- ======= WINDOWS ======= -->
+  <div class="window-backdrop" id="backdrop" hidden></div>
+
+  <!-- Inventory -->
+  <section class="panel window" id="window-inventory" hidden>
+    <div class="p-head"><h3>Инвентарь</h3><button class="w-close" data-close="inventory" aria-label="Закрыть">✕</button></div>
+    <div class="inv-grid" id="invGrid"></div>
+  </section>
+
+  <!-- Equipment -->
+  <section class="panel window" id="window-equipment" hidden>
+    <div class="p-head"><h3>Экипировка</h3><button class="w-close" data-close="equipment" aria-label="Закрыть">✕</button></div>
+    <div class="equip-grid" id="equipGrid"></div>
+  </section>
+
+  <!-- Container -->
+  <section class="panel window" id="window-container" hidden>
+    <div class="p-head"><h3>Сундук</h3><button class="w-close" data-close="container" aria-label="Закрыть">✕</button></div>
+    <div class="inv-grid" id="containerGrid"></div>
+  </section>
+
+  <script src="scripts/hud.js"></script>
+</body>
+</html>

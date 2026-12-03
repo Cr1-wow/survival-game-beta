@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Asset Test Scene</title>
+<style>
+  html, body { margin: 0; padding: 0; overflow: hidden; background: #1a1a1a; color: #eee; font-family: sans-serif; }
+  #info { position: fixed; top: 8px; left: 8px; z-index: 10; background: rgba(0,0,0,0.6); padding: 8px 12px; border-radius: 6px; font-size: 12px; max-width: 40%; }
+  #log { position: fixed; bottom: 8px; left: 8px; right: 8px; z-index: 10; background: rgba(0,0,0,0.6); padding: 8px 12px; border-radius: 6px; font-size: 11px; max-height: 120px; overflow-y: auto; }
+  canvas { display: block; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "/vendor/three/three.module.js",
+    "three/addons/": "/asset-test/vendor/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="info">Asset Test Scene — loading...</div>
+<div id="log"></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const info = document.getElementById('info');
+const logEl = document.getElementById('log');
+function log(msg) { const d = document.createElement('div'); d.textContent = msg; logEl.appendChild(d); logEl.scrollTop = logEl.scrollHeight; console.log(msg); }
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x2a3a2a);
+scene.fog = new THREE.Fog(0x2a3a2a, 20, 60);
+
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 200);
+camera.position.set(8, 6, 8);
+camera.lookAt(0, 1, 0);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+// Lights
+const hemi = new THREE.HemisphereLight(0xb1e3ff, 0x445522, 0.6);
+scene.add(hemi);
+const dir = new THREE.DirectionalLight(0xfff4e0, 1.2);
+dir.position.set(10, 15, 10);
+dir.castShadow = true;
+dir.shadow.mapSize.set(1024, 1024);
+dir.shadow.camera.near = 0.5;
+dir.shadow.camera.far = 50;
+dir.shadow.camera.left = -20;
+dir.shadow.camera.right = 20;
+dir.shadow.camera.top = 20;
+dir.shadow.camera.bottom = -20;
+scene.add(dir);
+
+// Ground
+const groundGeo = new THREE.PlaneGeometry(40, 40);
+const groundMat = new THREE.MeshStandardMaterial({ color: 0x3a4a2a, roughness: 0.9, metalness: 0 });
+const ground = new THREE.Mesh(groundGeo, groundMat);
+ground.rotation.x = -Math.PI/2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// Grid helper
+const grid = new THREE.GridHelper(40, 40, 0x556655, 0x334433);
+scene.add(grid);
+
+const loader = new GLTFLoader();
+const models = {};
+let loadedCount = 0;
+const toLoad = [
+  { name: 'gorgehold-scout', path: 'models/gorgehold-scout.glb', pos: [0, 0, 0], scale: 1 },
+  { name: 'forest-boar', path: 'models/forest-boar.glb', pos: [4, 0, 2], scale: 1 },
+  { name: 'timber-wolf', path: 'models/timber-wolf.glb', pos: [-4, 0, 2], scale: 1 },
+  { name: 'forest-scout', path: 'models/forest-scout.glb', pos: [2, 0, -3], scale: 1 },
+  { name: 'cowboy-sheriff', path: 'models/cowboy-sheriff.glb', pos: [-2, 0, -3], scale: 1 },
+  { name: 'tree', path: 'models/tree.glb', pos: [6, 0, -4], scale: 1 },
+  { name: 'test-gladius', path: 'models/test.glb', pos: [1, 1.2, 1], scale: 1 },
+  { name: 'katana', path: 'models/katana.glb', pos: [-1, 1.2, 1], scale: 1 },
+  { name: 'weapon-rifle', path: 'models/weapon-rifle.glb', pos: [0, 1.2, 2], scale: 1 },
+];
+
+const total = toLoad.length;
+info.textContent = 'Loading 0/' + total + '...';
+
+for (const item of toLoad) {
+  loader.load(item.path, (gltf) => {
+    const root = gltf.scene;
+    root.position.set(...item.pos);
+    root.scale.setScalar(item.scale);
+    root.traverse((o) => {
+      if (o.isMesh) {
+        o.castShadow = true;
+        o.receiveShadow = true;
+      }
+    });
+    scene.add(root);
+    models[item.name] = { root, gltf };
+    loadedCount++;
+    log('Loaded: ' + item.name + ' (anims: ' + (gltf.animations?.length || 0) + ')');
+    info.textContent = 'Loaded ' + loadedCount + '/' + total;
+    if (loadedCount === total) {
+      info.textContent = 'All ' + total + ' models loaded. Drag to orbit.';
+      // Count triangles
+      let totalTris = 0;
+      let totalMeshes = 0;
+      scene.traverse((o) => {
+        if (o.isMesh && o.geometry) {
+          totalMeshes++;
+          const g = o.geometry;
+          if (g.index) totalTris += g.index.count / 3;
+          else if (g.attributes.position) totalTris += g.attributes.position.count / 3;
+        }
+      });
+      log('STATS: meshes=' + totalMeshes + ' approxTris=' + Math.round(totalTris));
+      // Play animations if available
+      for (const [name, data] of Object.entries(models)) {
+        if (data.gltf.animations && data.gltf.animations.length > 0) {
+          const mixer = new THREE.AnimationMixer(data.root);
+          const clip = data.gltf.animations[0];
+          const action = mixer.clipAction(clip);
+          action.play();
+          data.mixer = mixer;
+        }
+      }
+    }
+  }, undefined, (err) => {
+    log('ERROR loading ' + item.name + ': ' + err.message);
+    loadedCount++;
+    info.textContent = 'Loaded ' + loadedCount + '/' + total + ' (errors)';
+  });
+}
+
+// Simple orbit controls via mouse/touch
+let isDragging = false;
+let prevX = 0, prevY = 0;
+let theta = Math.PI/4, phi = Math.PI/3, radius = 18;
+function updateCamera() {
+  camera.position.x = radius * Math.sin(phi) * Math.sin(theta);
+  camera.position.y = radius * Math.cos(phi);
+  camera.position.z = radius * Math.sin(phi) * Math.cos(theta);
+  camera.lookAt(0, 1, 0);
+}
+updateCamera();
+
+renderer.domElement.addEventListener('pointerdown', (e) => { isDragging = true; prevX = e.clientX; prevY = e.clientY; });
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+  const dx = e.clientX - prevX;
+  const dy = e.clientY - prevY;
+  theta -= dx * 0.005;
+  phi = Math.max(0.2, Math.min(Math.PI - 0.2, phi + dy * 0.005));
+  prevX = e.clientX; prevY = e.clientY;
+  updateCamera();
+});
+renderer.domElement.addEventListener('pointerup', () => { isDragging = false; });
+renderer.domElement.addEventListener('pointerleave', () => { isDragging = false; });
+
+// Wheel zoom
+renderer.domElement.addEventListener('wheel', (e) => {
+  radius = Math.max(5, Math.min(40, radius + e.deltaY * 0.02));
+  updateCamera();
+});
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.1);
+  for (const data of Object.values(models)) {
+    if (data.mixer) data.mixer.update(dt);
+  }
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>

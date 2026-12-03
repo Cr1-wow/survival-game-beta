@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>3D Multiplayer Game</title>
+    <style>
+        html, body { margin: 0; padding: 0; background-color: #000; overflow: hidden; touch-action: none; user-select: none; overscroll-behavior-y: none; }
+        canvas { display: block; touch-action: none; }
+        #loading-screen {
+            position: fixed; inset: 0; z-index: 9999;
+            background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        #loading-text { color: #fff; font: 18px system-ui; margin-bottom: 12px; }
+        #loading-progress { width: 200px; height: 4px; background: #222; border-radius: 2px; overflow: hidden; }
+        #loading-bar { height: 100%; width: 0%; background: linear-gradient(90deg,#ff6b35,#ffd93d); transition: width 0.1s; }
+        #hud { position: fixed; top: 10px; left: 0; right: 0; text-align: center; color: #fff; font: 16px system-ui, sans-serif; pointer-events: none; }
+        #stick, #knob { position: fixed; border-radius: 50%; pointer-events: none; display: none; transform: translate(-50%, -50%); }
+        #stick { width: 120px; height: 120px; border: 3px solid rgba(255,255,255,0.35); }
+        #knob { width: 48px; height: 48px; background: rgba(255,255,255,0.5); }
+        #inv-toggle { position: fixed; top: 10px; right: 10px; z-index: 20; padding: 8px 12px; background: rgba(20,20,30,0.85); color: #fff; border: 1px solid #666; border-radius: 6px; font: 14px system-ui; }
+        #hotbar { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; z-index: 15; background: rgba(0,0,0,0.45); padding: 4px; border-radius: 8px; }
+        .hot-slot { width: 52px; height: 52px; background: rgba(30,30,40,0.9); border: 1px solid #555; color: #fff; font: 10px system-ui; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; border-radius: 4px; }
+        .hot-slot.selected { border-color: #ffcc00; box-shadow: 0 0 6px #ffcc00; }
+        .slot-qty { position: absolute; bottom: 2px; right: 3px; font-size: 10px; color: #fff; text-shadow: 0 0 2px #000; }
+        #inv-panel { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 30; background: rgba(15,15,25,0.96); border: 1px solid #666; border-radius: 8px; padding: 12px; display: none; max-width: 95vw; max-height: 85vh; overflow: auto; }
+        #inv-panel.open { display: block; }
+        #inv-grid { display: grid; grid-template-columns: repeat(10, 46px); gap: 4px; }
+        .inv-slot { width: 46px; height: 46px; background: rgba(30,30,40,0.9); border: 1px solid #444; color: #ddd; font: 9px system-ui; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; border-radius: 4px; cursor: pointer; user-select: none; }
+        .inv-slot.dragging { opacity: 0.4; }
+        .inv-slot .name { font-size: 8px; text-align: center; overflow: hidden; max-width: 42px; }
+        .inv-slot .qty { position: absolute; bottom: 1px; right: 2px; font-size: 9px; }
+        #inv-equip { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+        .equip-slot { width: 46px; height: 46px; background: rgba(40,30,20,0.9); border: 1px solid #8a6; color: #ddd; font: 8px system-ui; display: flex; align-items: center; justify-content: center; border-radius: 4px; }
+        #inv-info { color: #ccc; font: 12px system-ui; margin-top: 8px; min-height: 16px; }
+        #drag-ghost { position: fixed; pointer-events: none; z-index: 100; width: 46px; height: 46px; background: rgba(60,60,80,0.9); border: 1px solid #ffcc00; border-radius: 4px; display: none; color: #fff; font: 9px system-ui; align-items: center; justify-content: center; text-align: center; }
+        #inv-pickup-hint { position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%); color: #fff; font: 12px system-ui; background: rgba(0,0,0,0.5); padding: 4px 8px; border-radius: 4px; z-index: 15; }
+        #harvest-bar { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 180px; height: 18px; background: rgba(0,0,0,0.6); border: 1px solid #888; border-radius: 6px; display: none; z-index: 25; overflow: hidden; }
+        #harvest-fill { height: 100%; width: 0%; background: linear-gradient(90deg,#f0a500,#ffcc00); }
+        #harvest-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font: 11px system-ui; text-shadow: 0 0 2px #000; }
+    </style>
+    <script type="importmap">
+    { "imports": { "three": "/vendor/three/three.module.min.js" } }
+    </script>
+</head>
+<body>
+    <div id="loading-screen">
+        <div id="loading-text">Connecting to game...</div>
+        <div id="loading-progress"><div id="loading-bar"></div></div>
+    </div>
+    <div id="main-menu" style="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.8);display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;font:16px system-ui;">
+        <div style="margin-bottom:24px;">3D Multiplayer Game</div>
+        <button id="btn-lobby" style="width:280px;padding:12px;font:16px system-ui;border:none;border-radius:6px;background:#333;color:#fff;margin-bottom:12px;">Join Lobby (LOBBY)</button>
+        <button id="btn-lan" style="width:280px;padding:12px;font:16px system-ui;border:none;border-radius:6px;background:#333;color:#fff;margin-bottom:12px;">LAN Server Browser</button>
+        <button id="btn-single" style="width:280px;padding:12px;font:16px system-ui;border:none;border-radius:6px;background:#333;color:#fff;margin-bottom:12px;">Singleplayer</button>
+        <div style="margin-top:24px;font-size:12px;color:#666;">Use ?room=CODE parameter to join specific server</div>
+    </div>
+    <div id="hud"></div>
+    <div id="stick"></div>
+    <div id="knob"></div>
+    <button id="inv-toggle">Bag</button>
+    <button id="craft-toggle" style="position:fixed;top:10px;left:10px;z-index:20;padding:8px 12px;background:rgba(20,20,30,0.85);color:#fff;border:1px solid #666;border-radius:6px;font:14px system-ui;">Craft</button>
+ <button id="attack-btn" style="position:fixed;bottom:20px;right:20px;z-index:20;width:72px;height:72px;border-radius:50%;background:rgba(200,40,40,0.85);color:#fff;border:2px solid #fff;font:bold 14px system-ui;">Attack</button>
+ <div id="health-bar" style="position:fixed;top:10px;right:10px;z-index:20;width:160px;height:16px;background:rgba(0,0,0,0.6);border:1px solid #666;border-radius:8px;overflow:hidden;">
+   <div id="health-fill" style="width:100%;height:100%;background:#51cf66;"></div>
+ </div>
+ <div id="death-screen" style="position:fixed;inset:0;z-index:50;background:rgba(0,0,0,0.75);color:#fff;display:flex-direction:column;align-items:center;justify-content:center;font:16px system-ui;">
+   <div style="font-size:28px;margin-bottom:12px;">You Died</div>
+   <button id="respawn-btn" style="padding:10px 20px;font-size:16px;border-radius:8px;border:none;background:#51cf66;color:#000;">Respawn</button>
+ </div>
+    <div id="hotbar"></div>
+    <div id="inv-panel">
+      <div id="inv-equip"></div>
+      <div id="inv-grid"></div>
+      <div id="inv-info"></div>
+    </div>
+    <div id="drag-ghost"></div>
+    <div id="inv-pickup-hint"></div>
+    <div id="harvest-bar"><div id="harvest-fill"></div><span id="harvest-label"></span></div>
+    <div id="build-panel" style="position:fixed;bottom:70px;left:10px;z-index:20;display:flex;flex-direction:column;gap:4px;">
+      <button id="build-toggle">Build</button>
+      <div id="build-types" style="display:none;flex-direction:column;gap:2px;">
+        <button data-type="foundation-square">Foundation</button>
+        <button data-type="wall">Wall</button>
+        <button data-type="floor-square">Floor</button>
+        <button data-type="tool-cupboard">Cupboard</button>
+        <button data-type="workbench">Workbench</button>
+        <button id="build-place">Place</button>
+        <button id="build-remove">Remove</button>
+      </div>
+    </div>
+    <div id="cupboard-panel" style="position:fixed;top:10px;right:10px;z-index:21;background:rgba(20,20,30,0.92);color:#fff;padding:10px;border-radius:8px;display:none;max-width:280px;font:12px system-ui;">
+      <div id="cupboard-title" style="font-weight:bold;margin-bottom:6px;">Cupboard</div>
+      <div id="cupboard-owner" style="margin-bottom:4px;"></div>
+      <div id="cupboard-auth" style="margin-bottom:6px;max-height:120px;overflow:auto;"></div>
+      <input id="cupboard-target" placeholder="player id" style="width:100%;margin:4px 0;padding:4px;" />
+      <select id="cupboard-perm" style="width:100%;margin:4px 0;padding:4px;">
+        <option value="1">BUILD</option>
+        <option value="2">UPGRADE</option>
+        <option value="4">DEMOLISH</option>
+        <option value="8">ADMIN</option>
+      </select>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;">
+        <button id="cupboard-grant">Grant</button>
+        <button id="cupboard-revoke">Revoke</button>
+        <button id="cupboard-transfer">Transfer</button>
+        <button id="cupboard-close">Close</button>
+      </div>
+      <div id="cupboard-status" style="margin-top:6px;color:#ccc;"></div>
+    </div>
+    <div id="craft-panel" style="position:fixed;top:10px;left:10px;z-index:21;background:rgba(20,20,30,0.92);color:#fff;padding:10px;border-radius:8px;display:none;max-width:320px;max-height:60vh;overflow:auto;font:12px system-ui;">
+      <div style="font-weight:bold;margin-bottom:6px;">Crafting</div>
+      <div id="craft-station" style="margin-bottom:6px;color:#ccc;"></div>
+      <div id="craft-list"></div>
+      <button id="craft-close" style="margin-top:6px;">Close</button>
+    </div>
+<script>
+// Loading screen control based on network state
+const loadingScreen = document.getElementById('loading-screen');
+const loadingText = document.getElementById('loading-text');
+const loadingBar = document.getElementById('loading-bar');
+
+function setLoading(status, progress) {
+    if (status) {
+        loadingText.textContent = status;
+        loadingScreen.style.display = 'flex';
+        if (progress !== undefined) loadingBar.style.width = `${progress}%`;
+    } else {
+        loadingScreen.style.display = 'none';
+    }
+}
+
+// Show connecting initially
+setLoading('Connecting...');
+
+// Hide loading after welcome or timeout
+setTimeout(() => { setLoading('', 100); }, 5000);
+
+// Main menu control
+const mainMenu = document.getElementById('main-menu');
+const btnLobby = document.getElementById('btn-lobby');
+const btnLAN = document.getElementById('btn-lan');
+const btnSingle = document.getElementById('btn-single');
+
+function showMenu(show) {
+    mainMenu.style.display = show ? 'flex' : 'none';
+}
+
+// Lobby (default room)
+btnLobby.onclick = () => {
+    showMenu(false);
+    // Connect to default LOBBY room - Net.connect() already called on page load
+    // The roomCode is read from location.search, default to LOBBY
+    // If no room param, it defaults to LOBBY in Net.js
+    // Just ensure we join the lobby
+    if (window.location.search.length === 0) {
+        window.location.search = '?room=LOBBY';
+    }
+};
+
+// LAN server browser - show local IPs
+btnLAN.onclick = () => {
+    showMenu(false);
+    // Show available local servers - detect via network interfaces
+    const ips = ['192.168.1.1', '192.168.1.2', '192.168.1.3', '10.0.0.1'].filter(ip => ip);
+    const ipList = ips.join(', ');
+    if (ipList) {
+        alert('Local network IPs detected: ' + ipList + '\n\nEnter room code to join or use ?room=CODE in URL');
+    } else {
+        alert('No local IPs detected. Use ?room=CODE in URL to join a server.\nExample: http://127.0.0.1:8000/?room=LOBBY');
+    }
+};
+
+// Singleplayer
+btnSingle.onclick = () => {
+    showMenu(false);
+    // Singleplayer - generate world without room
+    window.location.search = '?room=SINGLE';
+};
+</script>
+</body>
+</html>

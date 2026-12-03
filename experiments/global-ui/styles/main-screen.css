@@ -1,0 +1,494 @@
+/* Rust-inspired visual style for global UI */
+:root {
+  --bg-color: #0a0a0a;
+  --panel-bg: #121212;
+  --primary-color: #ff6b35; /* Rust orange accent */
+  --text-primary: #fafafa;
+  --text-secondary: #b0b0b0;
+  --border-color: #303030;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.app {
+  font-family: 'Roboto', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg-color);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden; /* No horizontal scroll on mobile */
+}
+
+.top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  padding: 0 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(10, 10, 10, 0.8);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+}
+
+.profile .avatar-placeholder {
+  width: 32px;
+  height: 32px;
+  background: var(--primary-color);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  color: #0a0a0a;
+  margin-right: 8px;
+}
+
+.player-name {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.menu-btn {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.content {
+  padding: 80px 16px 0;
+  max-width: 100%;
+}
+
+/* CTA section */
+.cta {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.start-game-btn {
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: bold;
+  color: #0a0a0a;
+  background: var(--primary-color);
+  border: none;
+  padding: 16px 48px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s;
+  min-width: 200px;
+}
+
+.start-game-btn:hover {
+  background: #e55a2d;
+}
+
+/* Panels */
+.panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.left-panel,
+.right-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 16px;
+}
+
+.panel h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+/* Modal */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 16px;
+}
+
+.modal[hidden],
+.modal.hidden {
+  display: none !important;
+}
+
+.modal-content {
+  background: var(--panel-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  width: 90%;
+  max-width: 400px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-content h2 {
+  font-size: 16px;
+  font-weight: bold;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-color);
+  margin: -16px -16px 16px;
+}
+
+.modal-close {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 20px;
+  cursor: pointer;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Mode selection */
+.mode-selection .modal-content {
+  padding: 32px 24px;
+}
+
+.mode-btn {
+  width: 100%;
+  padding: 12px 24px;
+  margin: 8px 0;
+  font-size: 16px;
+  font-weight: bold;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.mode-btn.singleplayer {
+  background: #1f1f1f;
+  color: var(--text-primary);
+}
+
+.mode-btn.multiplayer {
+  background: var(--primary-color);
+  color: #0a0a0a;
+}
+
+.mode-btn:hover {
+  opacity: 0.9;
+}
+
+/* Server browser */
+.server-browser .modal-content {
+  padding: 24px;
+}
+
+.search-bar {
+  display: flex;
+  margin-bottom: 16px;
+  gap: 8px;
+}
+
+.search-bar input {
+  flex: 1;
+  padding: 8px 12px;
+  background: var(--bg-color);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  border-radius: 4px;
+}
+
+.search-bar input::placeholder {
+  color: var(--text-secondary);
+}
+
+.clear-search {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 14px;
+  padding: 0 8px;
+}
+
+.filters {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  padding: 6px 12px;
+  background: var(--bg-color);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  border-radius: 4px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.filter-btn.active {
+  background: var(--primary-color);
+  color: #0a0a0a;
+}
+
+.server-list {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.server-list p.no-servers {
+  padding: 20px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.server-item {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.server-item:last-child {
+  border-bottom: none;
+}
+
+.server-item .connect-btn {
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.close-modal {
+  align-self: flex-start;
+}
+
+/* Server details */
+.server-details .modal-content {
+  padding: 24px;
+}
+
+.server-name {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 16px;
+}
+
+.server-info p {
+  margin: 4px 0;
+}
+
+.connect-btn {
+  width: 100%;
+  padding: 10px;
+  background: var(--primary-color);
+  color: #0a0a0a;
+  border: none;
+  border-radius: 4px;
+  font-weight: bold;
+  margin-top: 16px;
+}
+
+/* Profile modal */
+.profile-modal .modal-content {
+  padding: 24px;
+}
+
+.profile-modal .avatar-large {
+  width: 80px;
+  height: 80px;
+  background: var(--primary-color);
+  border-radius: 50%;
+  margin: 0 auto 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 24px;
+}
+
+/* Settings modal */
+.settings-modal .modal-content {
+  padding: 24px;
+}
+
+.settings-tabs {
+  display: flex;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.settings-tab {
+  padding: 8px 16px;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.settings-tab.active {
+  color: var(--primary-color);
+  border-bottom: 2px solid var(--primary-color);
+}
+
+.settings-panels .settings-panel {
+  display: none;
+}
+
+.settings-panels .settings-panel.active {
+  display: block;
+}
+
+.settings-panel h3 {
+  font-size: 14px;
+  margin-bottom: 12px;
+  color: var(--text-secondary);
+}
+
+.setting {
+  margin-bottom: 12px;
+}
+
+.setting label {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 4px;
+  color: var(--text-secondary);
+}
+
+.setting input[type=range] {
+  width: 100%;
+  accent-color: var(--primary-color);
+}
+
+.setting select,
+.setting textarea {
+  width: 100%;
+  padding: 6px 10px;
+  background: var(--bg-color);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.settings-panel textarea {
+  min-height: 60px;
+  resize: vertical;
+}
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.cancel-btn,
+.submit-btn {
+  padding: 6px 12px;
+  background: none;
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.submit-btn {
+  background: var(--primary-color);
+  color: #0a0a0a;
+  border-color: var(--primary-color);
+}
+
+/* Feedback modal */
+.feedback-modal .modal-content {
+  padding: 24px;
+}
+
+.feedback-modal textarea {
+  width: 100%;
+  min-height: 100px;
+  margin-bottom: 16px;
+  background: var(--bg-color);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  border-radius: 4px;
+  padding: 10px;
+  font-family: inherit;
+}
+
+/* Footer */
+footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  background: rgba(10, 10, 10, 0.8);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 16px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  border-top: 1px solid var(--border-color);
+}
+
+.footer-links a {
+  color: var(--primary-color);
+  margin-left: 16px;
+  text-decoration: none;
+}
+
+.footer-links a:first-child {
+  margin-left: 0;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .panels {
+    grid-template-columns: 1fr;
+  }
+  
+  .start-game-btn {
+    font-size: 20px;
+    padding: 14px 32px;
+  }
+}

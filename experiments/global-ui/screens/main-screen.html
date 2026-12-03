@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rust-like Survival Game - Main Screen</title>
+  <link rel="stylesheet" href="../styles/main-screen.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Background area -->
+    <div class="background">
+      <!-- Placeholder for future background image/3D scene -->
+      <div class="background-placeholder">
+        <div class="placeholder-text">Background</div>
+      </div>
+    </div>
+
+    <!-- Header/Top bar -->
+    <header class="top-bar">
+      <div class="profile">
+        <div class="avatar-placeholder">?</div>
+        <span class="player-name">Survivor</span>
+      </div>
+      <button class="menu-btn" aria-label="Open menu">☰</button>
+    </header>
+
+    <!-- Main content -->
+    <main class="content">
+      <!-- Large call-to-action area -->
+      <section class="cta">
+        <button class="start-game-btn" id="startGameBtn">PLAY</button>
+      </section>
+
+      <!-- Navigation panels -->
+      <div class="panels">
+        <!-- Left panel: Profile & Info -->
+        <aside class="left-panel">
+          <div class="panel">
+            <h3>PROFILE</h3>
+            <div class="avatar-large">?</div>
+            <p class="player-id">ID: #SURV-001</p>
+            <button class="view-profile-btn">View Profile</button>
+          </div>
+          <div class="panel">
+            <h3>NEWS</h3>
+            <p class="news-item">New update v0.5 coming soon!</p>
+            <p class="news-item">Server browser added.</p>
+          </div>
+        </aside>
+
+        <!-- Right panel: Quick actions -->
+        <aside class="right-panel">
+          <div class="panel">
+            <h3>SETTINGS</h3>
+            <button class="open-settings-btn">⚙️</button>
+          </div>
+          <div class="panel">
+            <h3>COMMUNITY</h3>
+            <button class="open-community-btn">🌐</button>
+          </div>
+          <div class="panel">
+            <h3>FEEDBACK</h3>
+            <button class="open-feedback-btn">?</button>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Mode selection modal -->
+    <div class="modal mode-selection" id="modeSelection" hidden>
+      <div class="modal-content">
+        <h2>SELECT MODE</h2>
+        <button class="mode-btn singleplayer" id="singleplayerBtn">Singleplayer</button>
+        <button class="mode-btn multiplayer" id="multiplayerBtn">Multiplayer</button>
+        <button class="modal-close" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <!-- Server browser modal -->
+    <div class="modal server-browser" id="serverBrowser" hidden>
+      <div class="modal-content">
+        <h2>SERVER BROWSER</h2>
+        <div class="search-bar">
+          <input type="text" id="serverSearch" placeholder="Search servers...">
+          <button class="clear-search" aria-label="Clear search">×</button>
+        </div>
+        <div class="filters">
+          <button class="filter-btn" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="official">Official</button>
+          <button class="filter-btn" data-filter="community">Community</button>
+          <button class="filter-btn" data-filter="favorites">Favorites</button>
+        </div>
+        <div class="server-list" id="serverList">
+          <!-- Servers will be populated by JS -->
+          <p class="no-servers">No servers found</p>
+        </div>
+        <button class="close-modal" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <!-- Server details modal -->
+    <div class="modal server-details" id="serverDetails" hidden>
+      <div class="modal-content">
+        <h2 class="server-name">Server Name</h2>
+        <div class="server-info">
+          <p><strong>Players:</strong> 3/20</p>
+          <p><strong>Map:</strong> The Wilds</p>
+          <p><strong>Ping:</strong> 42ms</p>
+          <p><strong>Status:</strong> Online</p>
+        </div>
+        <button class="connect-btn">CONNECT</button>
+        <button class="close-modal" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <!-- Profile modal -->
+    <div class="modal profile-modal" id="profileModal" hidden>
+      <div class="modal-content">
+        <h2>PROFILE</h2>
+        <div class="avatar-large">?</div>
+        <p class="player-name">Survivor</p>
+        <p class="player-id">ID: #SURV-001</p>
+        <div class="stats">
+          <p><strong>Hours Played:</strong> 124</p>
+          <p><strong>Level:</strong> 15</p>
+          <p><strong>XP:</strong> 3,450</p>
+        </div>
+        <div class="game-history">
+          <h3>Game History</h3>
+          <ul>
+            <li>Last session: 2 days ago</li>
+            <li>Total playtime: 12h 34m</li>
+            <li>Worlds created: 3</li>
+          </ul>
+        </div>
+        <button class="close-modal" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <!-- Settings modal -->
+    <div class="modal settings-modal" id="settingsModal" hidden>
+      <div class="modal-content">
+        <h2>SETTINGS</h2>
+        <div class="settings-tabs">
+          <button class="settings-tab active" data-tab="graphics">Graphics</button>
+          <button class="settings-tab" data-tab="sound">Sound</button>
+          <button class="settings-tab" data-tab="controls">Controls</button>
+          <button class="settings-tab" data-tab="interface">Interface</button>
+          <button class="settings-tab" data-tab="network">Network</button>
+          <button class="settings-tab" data-tab="language">Language</button>
+          <button class="settings-tab" data-tab="account">Account</button>
+        </div>
+        <div class="settings-panels">
+          <!-- Graphics panel -->
+          <div class="settings-panel active" id="graphicsPanel">
+            <h3>Graphics</h3>
+            <div class="setting">
+              <label>Resolution</label>
+              <select>
+                <option>1280×720</option>
+                <option>1920×1080</option>
+                <option>2560×1440</option>
+              </select>
+            </div>
+            <div class="setting">
+              <label>Quality</label>
+              <select>
+                <option>Low</option>
+                <option>Medium</option>
+                <option>High</option>
+                <option>Ultra</option>
+              </select>
+            </div>
+          </div>
+          <!-- Sound panel -->
+          <div class="settings-panel" id="soundPanel">
+            <h3>Sound</h3>
+            <div class="setting">
+              <label>Master Volume</label>
+              <input type="range" min="0" max="100" value="80">
+            </div>
+            <div class="setting">
+              <label>Music Volume</label>
+              <input type="range" min="0" max="100" value="70">
+            </div>
+          </div>
+          <!-- Controls panel -->
+          <div class="settings-panel" id="controlsPanel">
+            <h3>Controls</h3>
+            <div class="setting">
+              <label>Sensitivity</label>
+              <input type="range" min="0.5" max="2" step="0.1" value="1">
+            </div>
+          </div>
+          <!-- Interface panel -->
+          <div class="settings-panel" id="interfacePanel">
+            <h3>Interface</h3>
+            <div class="setting">
+              <label>Scale</label>
+              <input type="range" min="0.8" max="1.5" step="0.1" value="1">
+            </div>
+          </div>
+          <!-- Network panel -->
+          <div class="settings-panel" id="networkPanel">
+            <h3>Network</h3>
+            <div class="setting">
+              <label>Ping Limit</label>
+              <input type="number" min="0" max="999" value="100">
+            </div>
+          </div>
+          <!-- Language panel -->
+          <div class="settings-panel" id="languagePanel">
+            <h3>Language</h3>
+            <div class="setting">
+              <select>
+                <option>English</option>
+                <option>Русский</option>
+                <option>中文</option>
+              </select>
+            </div>
+          </div>
+          <!-- Account panel -->
+          <div class="settings-panel" id="accountPanel">
+            <h3>Account</h3>
+            <p>Logged in as: Survivor</p>
+            <button class="logout-btn">Logout</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feedback modal -->
+    <div class="modal feedback-modal" id="feedbackModal" hidden>
+      <div class="modal-content">
+        <h2>FEEDBACK</h2>
+        <p>Help us improve the game!</p>
+        <textarea placeholder="What do you think?"></textarea>
+        <div class="buttons">
+          <button class="cancel-btn">Cancel</button>
+          <button class="submit-btn">Submit</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      <div class="footer-links">
+        <a href="#">Twitter</a>
+        <a href="#">Discord</a>
+        <a href="#">Website</a>
+      </div>
+      <p>Rust-like Survival Game © 2024</p>
+    </footer>
+  </div>
+
+  <script src="../scripts/main-screen.js"></script>
+</body>
+</html>
