@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+
+# Capacitor/android build outputs
+android/app/build/outputs/
+android/app/src/main/assets/public/asset-test/
+android/gradle/wrapper/gradle-wrapper.jar
+/.cxx/
+/.gradle/
+/local.properties
+/.idea/
+
+# Capacitor cache
+.capacitor/
+
+# Environment variables
+.env*
+
+# Debug/keystore
+*.keystore
+*.pem
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Temporary test files
+/tmp/
+/workspace/tmp/
+
+# Build artifacts
+*.apk
+*.aab
+
+# PostgreSQL
+pgdata2/
+
+# Large preview assets (exceed GitHub 100MB limit)
+public/assets-preview/
+android/app/src/main/assets/public/assets-preview/
+
+# PolyDev internal
+.polydev/
+
+# Demo files (not part of core game)
+public/demo-*.html
+public/experiments
+
+# Track package-lock.json
+!package-lock.json
