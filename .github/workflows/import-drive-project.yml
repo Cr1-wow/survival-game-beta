@@ -1,6 +1,11 @@
 name: Import survival game and verify Android
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/import-drive-project.yml
   workflow_dispatch:
 
 permissions:
