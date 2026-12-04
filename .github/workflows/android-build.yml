@@ -38,7 +38,8 @@ jobs:
         working-directory: android
         run: ./gradlew assembleDebug
 
-      - name: Find and upload APK artifact
+      - name: Find APK
+        id: find-apk
         run: |
           APK=$(find android -name '*.apk' -type f | head -1)
           if [ -z "$APK" ]; then
