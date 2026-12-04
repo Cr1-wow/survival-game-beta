@@ -48,3 +48,6 @@ public/experiments
 
 # Track package-lock.json
 !package-lock.json
+
+# Git credentials (secret)
+.git-credentials
