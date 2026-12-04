@@ -242,15 +242,15 @@ jobs:
           """
           (workspace / ".gitignore").write_text(gitignore, encoding="utf-8")
           import_note = """# Import notes
-
-The original Drive ZIP was preserved. One file was excluded from this GitHub copy:
-`public/assets-preview/audio/fps-kit/game_gunshot.wav`. It is an HTML login response
-rather than an audio file, is not referenced by game code, and was rejected by
-GitHub secret scanning. The source archive remains unchanged.
-
-The oversized `fir_tree_01` preview model remains in the repository through Git LFS,
-but is excluded from the Android APK because it is not suitable for mobile.
-"""
+          
+          The original Drive ZIP was preserved. One file was excluded from this GitHub copy:
+          `public/assets-preview/audio/fps-kit/game_gunshot.wav`. It is an HTML login response
+          rather than an audio file, is not referenced by game code, and was rejected by
+          GitHub secret scanning. The source archive remains unchanged.
+          
+          The oversized `fir_tree_01` preview model remains in the repository through Git LFS,
+          but is excluded from the Android APK because it is not suitable for mobile.
+          """
           (workspace / "docs/IMPORT_NOTES.md").write_text(import_note, encoding="utf-8")
 
           token_pattern = re.compile(rb"(?:pk|sk)\.eyJ1Ijo[A-Za-z0-9._-]{20,}")
