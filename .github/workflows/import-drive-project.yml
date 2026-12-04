@@ -39,6 +39,7 @@ jobs:
           import http.cookiejar
           import os
           import pathlib
+          import re
           import shutil
           import stat
           import tempfile
@@ -183,11 +184,16 @@ jobs:
               ".git", "node_modules", "tmp", ".polydev", ".gradle",
               ".transfer_tmp", ".agents", ".cache", ".local", "attached_assets",
           }
+          excluded_assets = {
+              "public/assets-preview/audio/fps-kit/game_gunshot.wav",
+          }
           copied = 0
           for source in project_root.rglob("*"):
               relative = source.relative_to(project_root)
               parts = relative.parts
               if not parts or parts[0] in excluded_prefixes:
+                  continue
+              if relative.as_posix() in excluded_assets:
                   continue
               if parts[0] == ".replit":
                   continue
@@ -227,8 +233,50 @@ jobs:
           android/**/.cxx/
           android/**/.externalNativeBuild/
           android/app/src/main/assets/public/
+          public/assets-preview/audio/fps-kit/game_gunshot.wav
           """
           (workspace / ".gitignore").write_text(gitignore, encoding="utf-8")
+          import_note = """# Import notes
+
+The original Drive ZIP was preserved. One file was excluded from this GitHub copy:
+`public/assets-preview/audio/fps-kit/game_gunshot.wav`. It is an HTML login response
+rather than an audio file, is not referenced by game code, and was rejected by
+GitHub secret scanning. The source archive remains unchanged.
+
+The oversized `fir_tree_01` preview model remains in the repository through Git LFS,
+but is excluded from the Android APK because it is not suitable for mobile.
+"""
+          (workspace / "docs/IMPORT_NOTES.md").write_text(import_note, encoding="utf-8")
+
+          token_pattern = re.compile(rb"(?:pk|sk)\.eyJ1Ijo[A-Za-z0-9._-]{20,}")
+          token_matches = []
+          for base, directories, filenames in os.walk(workspace):
+              directories[:] = [
+                  name for name in directories
+                  if name not in {".git", "node_modules", "tmp", ".polydev", ".gradle"}
+              ]
+              for filename in filenames:
+                  candidate = pathlib.Path(base) / filename
+                  if candidate.is_symlink():
+                      continue
+                  carry = b""
+                  found = False
+                  with candidate.open("rb") as source_file:
+                      while True:
+                          chunk = source_file.read(4 * 1024 * 1024)
+                          if not chunk:
+                              break
+                          data = carry + chunk
+                          if token_pattern.search(data):
+                              found = True
+                              break
+                          carry = data[-256:]
+                  if found:
+                      token_matches.append(str(candidate.relative_to(workspace)))
+          if token_matches:
+              raise RuntimeError(
+                  "Mapbox token pattern found in files: " + ", ".join(token_matches)
+              )
 
           workflow_path = workspace / ".github/workflows/android-build.yml"
           if not workflow_path.is_file():
